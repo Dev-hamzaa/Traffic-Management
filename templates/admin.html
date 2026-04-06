@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Traffic Monitoring Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #112337;
+            --secondary-color: #197915;
+            --accent-color: #4CAF50;
+            --danger-color: #e74c3c;
+            --text-color: #333;
+            --light-bg: #f4f4f9;
+            --card-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text-color);
+            display: grid;
+            grid-template-columns: 260px 1fr 1fr;
+            grid-template-rows: auto 1fr;
+            gap: 20px;
+            padding: 20px;
+            margin: 0;
+            box-sizing: border-box;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        /* Sidebar Styles */
+        .sidebar {
+            grid-column: 1;
+            grid-row: span 2;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+        
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .sidebar-header i {
+            font-size: 24px;
+            margin-right: 10px;
+            color: var(--primary-color);
+        }
+        
+        .sidebar-section {
+            margin-bottom: 25px;
+        }
+        
+        .sidebar-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+        }
+        
+        .sidebar-title i {
+            margin-right: 8px;
+            font-size: 18px;
+        }
+        
+        .location-btn, .camera-btn {
+            background-color: #fff;
+            color: var(--text-color);
+            border: 1px solid #ddd;
+            padding: 12px 15px;
+            margin: 8px 0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            width: 100%;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .location-btn:hover, .camera-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border-color: var(--primary-color);
+        }
+        
+        .location-btn i, .camera-btn i {
+            margin-right: 10px;
+            font-size: 18px;
+        }
+        
+        .camera-btn {
+            background-color: #f8f9fa;
+        }
+        
+        .camera-btn.active {
+            background-color: var(--accent-color);
+            color: white;
+            border-color: var(--accent-color);
+        }
+        
+        .camera-btn.warning {
+            background-color: #f39c12;
+            color: white;
+            border-color: #f39c12;
+        }
+        
+        .camera-btn.danger {
+            background-color: var(--danger-color);
+            color: white;
+            border-color: var(--danger-color);
+        }
+        
+        .camera-time {
+            margin-left: auto;
+            font-weight: bold;
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 13px;
+        }
+        
+        /* Video Grid Styles */
+        .video-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 20px;
+            grid-column: 2 / span 2;
+            grid-row: 1 / span 2;
+        }
+        
+        .video-card {
+            background-color: #fff;
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .video-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .video-card.active {
+            border: 3px solid var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.3);
+        }
+        
+        .video-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            padding: 20px;
+            box-sizing: border-box;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #000;
+        }
+        
+        video {
+            width: auto;
+            height: 100%;
+            max-width: 100%;
+            object-fit: contain;
+            border-radius: 8px;
+            display: block;
+        }
+        
+        /* Logout Button */
+        .logout-btn {
+            margin-top: auto;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+        
+        .logout-btn:hover {
+            background-color: #1a3a5a;
+            transform: translateY(-2px);
+        }
+        
+        .logout-btn i {
+            margin-right: 8px;
+        }
+        
+        /* Status Indicators */
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .status-active {
+            background-color: var(--accent-color);
+        }
+        
+        .status-inactive {
+            background-color: #95a5a6;
+        }
+        
+        .status-warning {
+            background-color: #f39c12;
+        }
+        
+        .status-danger {
+            background-color: var(--danger-color);
+        }
+        
+        /* Responsive Adjustments */
+        @media (max-width: 1200px) {
+            body {
+                grid-template-columns: 220px 1fr;
+                grid-template-rows: auto 1fr 1fr;
+            }
+            
+            .video-grid {
+                grid-column: 2;
+                grid-row: 1 / span 2;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto auto 1fr;
+                padding: 10px;
+                height: auto;
+                overflow: auto;
+            }
+            
+            .sidebar {
+                grid-column: 1;
+                grid-row: 1;
+            }
+            
+            .video-grid {
+                grid-column: 1;
+                grid-row: 2 / span 2;
+                grid-template-columns: 1fr;
+            }
+            
+            .video-container {
+                padding: 10px;
+            }
+        }
+        
+        /* Animation */
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(76, 175, 80, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <i class="fas fa-traffic-light"></i>
+            <h2>Traffic Control</h2>
+        </div>
+        
+        <div class="sidebar-section">
+            <div class="sidebar-title">
+                <i class="fas fa-map-marker-alt"></i>
+                <span>Locations</span>
+            </div>
+            <button class="location-btn" onclick="focusCamera('video1')">
+                <i class="fas fa-crosshairs"></i>
+                IJP Road
+            </button>
+            <button class="location-btn" onclick="focusCamera('video2')">
+                <i class="fas fa-crosshairs"></i>
+                Seerna Chowk
+            </button>
+            <button class="location-btn" onclick="focusCamera('video3')">
+                <i class="fas fa-crosshairs"></i>
+                Ambasasy Chowk
+            </button>
+            <button class="location-btn" onclick="focusCamera('video4')">
+                <i class="fas fa-crosshairs"></i>
+                Margla Road
+            </button>
+        </div>
+        
+        <div class="sidebar-section">
+            <div class="sidebar-title">
+                <i class="fas fa-video"></i>
+                <span>Cameras</span>
+            </div>
+            <button id="button1" class="camera-btn active" onclick="controlCamera(1)">
+                <span class="status-indicator status-active"></span>
+                <i class="fas fa-camera"></i>
+                Cam 1
+                <span id="time1" class="camera-time">18s</span>
+            </button>
+            <button id="button2" class="camera-btn" onclick="controlCamera(2)">
+                <span class="status-indicator status-inactive"></span>
+                <i class="fas fa-camera"></i>
+                Cam 2
+                <span id="time2" class="camera-time">0s</span>
+            </button>
+            <button id="button3" class="camera-btn" onclick="controlCamera(3)">
+                <span class="status-indicator status-inactive"></span>
+                <i class="fas fa-camera"></i>
+                Cam 3
+                <span id="time3" class="camera-time">0s</span>
+            </button>
+            <button id="button4" class="camera-btn" onclick="controlCamera(4)">
+                <span class="status-indicator status-inactive"></span>
+                <i class="fas fa-camera"></i>
+                Cam 4
+                <span id="time4" class="camera-time">0s</span>
+            </button>
+        </div>
+        
+        <button class="logout-btn" onclick="logoutAdmin()">
+            <i class="fas fa-sign-out-alt"></i>
+            Log Out
+        </button>
+    </div>
+    
+    <div class="video-grid">
+        <div class="video-card active" id="video1">
+            <div class="video-container">
+                <video id="vid1" width="640" height="360" autoplay muted loop>
+                    <source src="{{ url_for('static', filename='videos/camera1.mp4') }}" type="video/mp4">
+                </video>
+            </div>
+        </div>
+        
+        <div class="video-card" id="video2">
+            <div class="video-container">
+                <video id="vid2" width="640" height="360" muted loop>
+                    <source src="{{ url_for('static', filename='videos/camera2.mp4') }}" type="video/mp4">
+                </video>
+            </div>
+        </div>
+        
+        <div class="video-card" id="video3">
+            <div class="video-container">
+                <video id="vid3" width="640" height="360" muted loop>
+                    <source src="{{ url_for('static', filename='videos/camera3.mp4') }}" type="video/mp4">
+                </video>
+            </div>
+        </div>
+        
+        <div class="video-card" id="video4">
+            <div class="video-container">
+                <video id="vid4" width="640" height="360" muted loop>
+                    <source src="{{ url_for('static', filename='videos/camera4.mp4') }}" type="video/mp4">
+                </video>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced camera management
+        const cameras = [
+            { 
+                id: 'video1', 
+                button: 'button1', 
+                initialTime: 18,
+                currentTime: 18,
+                next: 'video2',
+                name: 'IJP Road',
+                status: 'active',
+                timer: null,
+                videoId: 'vid1',
+                buses: 12,
+                cars: 45,
+                bikes: 28
+            },
+            { 
+                id: 'video2', 
+                button: 'button2', 
+                initialTime: 30,
+                currentTime: 0,
+                next: 'video3',
+                name: 'Seerna Chowk',
+                status: 'inactive',
+                timer: null,
+                videoId: 'vid2',
+                buses: 8,
+                cars: 32,
+                bikes: 15
+            },
+            { 
+                id: 'video3', 
+                button: 'button3', 
+                initialTime: 34,
+                currentTime: 0,
+                next: 'video4',
+                name: 'Ambasasy Chowk',
+                status: 'inactive',
+                timer: null,
+                videoId: 'vid3',
+                buses: 5,
+                cars: 28,
+                bikes: 22
+            },
+            { 
+                id: 'video4', 
+                button: 'button4', 
+                initialTime: 36,
+                currentTime: 0,
+                next: 'video1',
+                name: 'Margla Road',
+                status: 'inactive',
+                timer: null,
+                videoId: 'vid4',
+                buses: 15,
+                cars: 52,
+                bikes: 35
+            }
+        ];
+        
+        let currentCameraIndex = 0;
+        let isCycling = true;
+        
+        // Initialize the dashboard
+        function initDashboard() {
+            // Start the camera cycling
+            startCameraCycle();
+        }
+        
+        // Start the automatic camera cycling with countdown
+        function startCameraCycle() {
+            // Start countdown for current camera
+            startCountdown(currentCameraIndex);
+        }
+        
+        // Start countdown for a specific camera
+        function startCountdown(cameraIndex) {
+            const camera = cameras[cameraIndex];
+            
+            // Reset all cameras
+            resetAllCameras();
+            
+            // Set current camera as active
+            camera.currentTime = camera.initialTime;
+            updateTimeDisplay(cameraIndex);
+            
+            // Play the current camera's video
+            const video = document.getElementById(camera.videoId);
+            video.play().catch(e => console.log(e));
+            
+            // Update UI
+            document.getElementById(camera.id).classList.add('active', 'pulse');
+            document.getElementById(camera.button).classList.add('active');
+            
+            // Start the countdown timer
+            camera.timer = setInterval(() => {
+                camera.currentTime--;
+                updateTimeDisplay(cameraIndex);
+                
+                if (camera.currentTime <= 0) {
+                    clearInterval(camera.timer);
+                    camera.timer = null;
+                    
+                    if (isCycling) {
+                        // Move to next camera
+                        currentCameraIndex = (currentCameraIndex + 1) % cameras.length;
+                        startCountdown(currentCameraIndex);
+                    }
+                }
+            }, 1000);
+        }
+        
+        // Update the time display for a camera
+        function updateTimeDisplay(cameraIndex) {
+            const camera = cameras[cameraIndex];
+            const timeElement = document.getElementById(`time${cameraIndex + 1}`);
+            if (timeElement) {
+                timeElement.textContent = `${camera.currentTime}s`;
+            }
+        }
+        
+        // Reset all cameras to inactive state
+        function resetAllCameras() {
+            cameras.forEach((camera, index) => {
+                // Clear any existing timers
+                if (camera.timer) {
+                    clearInterval(camera.timer);
+                    camera.timer = null;
+                }
+                
+                // Pause the video
+                const video = document.getElementById(camera.videoId);
+                if (video) video.pause();
+                
+                // Reset UI
+                const videoCard = document.getElementById(camera.id);
+                if (videoCard) videoCard.classList.remove('active', 'pulse');
+                
+                const button = document.getElementById(camera.button);
+                if (button) button.classList.remove('active', 'warning', 'danger');
+                
+                // Reset time display
+                if (index !== currentCameraIndex) {
+                    camera.currentTime = 0;
+                    updateTimeDisplay(index);
+                }
+            });
+        }
+        
+        // Focus on a specific camera
+        function focusCamera(cameraId) {
+            // Find the camera index
+            const index = cameras.findIndex(cam => cam.id === cameraId);
+            if (index === -1) return;
+            
+            // Stop automatic cycling
+            isCycling = false;
+            
+            // Update current camera
+            currentCameraIndex = index;
+            
+            // Start countdown for this camera
+            startCountdown(currentCameraIndex);
+        }
+        
+        // Control a specific camera manually
+        function controlCamera(cameraNum) {
+            const cameraIndex = cameraNum - 1;
+            focusCamera(cameras[cameraIndex].id);
+        }
+        
+        // Start the dashboard when DOM is loaded
+        document.addEventListener('DOMContentLoaded', initDashboard);
+        
+        // Logout function
+        function logoutAdmin() {
+            window.location.href = 'http://127.0.0.1:5000/';
+        }
+    </script>
+</body>
+</html>
