@@ -28,10 +28,13 @@ If the `testenv/` folder is missing or corrupted, recreate it:
 rmdir /s testenv
 
 # Create new virtual environment
-python -m venv testenv
+python3 -m venv testenv
+
 
 # Activate the virtual environment
 testenv\Scripts\activate
+# For Linux 
+source testenv/bin/activate
 ```
 
 ### 3. Install Dependencies
@@ -44,7 +47,10 @@ pip install flask flask-sqlalchemy flask-migrate pymysql
 ### 4. Configure Database
 - Ensure MySQL is installed and running on port 3308.
 - Create a database named `test123` (or update `configure.py` with your credentials).
-- Default connection: `mysql+pymysql://root:@127.0.0.1:3308/test123`
+- Linux:
+    sudo mysql -u root -e "CREATE DATABASE IF NOT EXISTS test123;"
+    sudo mysql -u root -e "SHOW DATABASES;"
+- Default connection: `mysql+pymysql://root:@127.0.0.1:3306/test123`
 
 ### 5. Run Database Migrations
 Set the Flask app and apply migrations:
@@ -55,6 +61,8 @@ flask db upgrade
 ```
 
 This will create/update the database tables based on the models.
+# Check all tables in your database
+sudo mysql -u root -e "USE test123; SHOW TABLES;"
 
 ### 6. Run the Application
 Start the Flask development server:

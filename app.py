@@ -20,4 +20,5 @@ def register_resources(app):
 
 if __name__ == '__main__':
     app = create_app()
+    with app.app_context(): db.engine.connect(); print("\n✅ Database Connected to test123!\n")
     app.run('127.0.0.1', 5000)
