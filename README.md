@@ -42,6 +42,7 @@ With the virtual environment activated:
 
 ```bash
 pip install flask flask-sqlalchemy flask-migrate pymysql
+pip install opencv-python ultralytics torch torchvision
 ```
 
 ### 4. Configure Database
@@ -62,7 +63,7 @@ flask db upgrade
 
 This will create/update the database tables based on the models.
 # Check all tables in your database
-sudo mysql -u root -e "USE test123; SHOW TABLES;"
+sudo mysql -u root -e "USE test123; SHOW TABLES; SELECT * FROM users;"
 
 ### 6. Run the Application
 Start the Flask development server:

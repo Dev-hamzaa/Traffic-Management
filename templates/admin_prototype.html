@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Traffic Monitoring Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #112337;
+            --secondary-color: #197915;
+            --accent-color: #4caf50;
+            --surface: #ffffff;
+            --bg: #edf1f5;
+            --text-color: #243142;
+            --muted-text: #66758a;
+            --card-shadow: 0 12px 30px rgba(17, 35, 55, 0.12);
+            --border-color: rgba(17, 35, 55, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(25, 121, 21, 0.12), transparent 28%),
+                linear-gradient(180deg, #f6f9fc 0%, #e8eef5 100%);
+            color: var(--text-color);
+            padding: 24px;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 300px minmax(0, 1fr);
+            gap: 24px;
+            min-height: calc(100vh - 48px);
+        }
+
+        .panel,
+        .viewer-card {
+            background: var(--surface);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .panel {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .brand-icon {
+            width: 46px;
+            height: 46px;
+            display: grid;
+            place-items: center;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--primary-color), #1f4e7a);
+            color: #fff;
+            font-size: 20px;
+        }
+
+        .brand h1,
+        .section-title,
+        .viewer-top h2 {
+            margin: 0;
+        }
+
+        .brand p,
+        .section-copy,
+        .viewer-top p,
+        .metric-label,
+        .video-note {
+            margin: 0;
+            color: var(--muted-text);
+        }
+
+        .section {
+            display: grid;
+            gap: 12px;
+        }
+
+        .badge-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 12px;
+            border-radius: 999px;
+            background: rgba(25, 121, 21, 0.08);
+            color: var(--secondary-color);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .badge.secondary {
+            background: rgba(17, 35, 55, 0.06);
+            color: var(--primary-color);
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .metric-card {
+            padding: 14px 16px;
+            border-radius: 16px;
+            background: #f8fafc;
+            border: 1px solid rgba(17, 35, 55, 0.06);
+        }
+
+        .metric-value {
+            font-size: 24px;
+            font-weight: 700;
+            margin-top: 6px;
+        }
+
+        .viewer-card {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .viewer-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            align-items: flex-start;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            border-radius: 999px;
+            background: rgba(76, 175, 80, 0.14);
+            color: #216e24;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #30b43b;
+            box-shadow: 0 0 0 6px rgba(48, 180, 59, 0.14);
+        }
+
+        .video-shell {
+            position: relative;
+            background: #02070d;
+            border-radius: 18px;
+            overflow: hidden;
+            aspect-ratio: 16 / 9;
+            display: grid;
+            place-items: center;
+        }
+
+        .video-shell video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .video-shell img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .overlay-tag {
+            position: absolute;
+            top: 18px;
+            left: 18px;
+            padding: 10px 14px;
+            border-radius: 999px;
+            background: rgba(6, 13, 24, 0.72);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            backdrop-filter: blur(8px);
+        }
+
+        .video-note code {
+            font-size: 13px;
+        }
+
+        .status-copy {
+            padding: 14px 16px;
+            border-radius: 14px;
+            background: #f6f8fb;
+            border: 1px solid rgba(17, 35, 55, 0.08);
+            color: var(--muted-text);
+        }
+
+        .status-copy strong {
+            color: var(--text-color);
+        }
+
+        .upload-form {
+            display: grid;
+            gap: 12px;
+            padding: 14px;
+            border-radius: 16px;
+            border: 1px solid rgba(17, 35, 55, 0.08);
+            background: #f8fafc;
+        }
+
+        .upload-form input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px dashed rgba(17, 35, 55, 0.2);
+            background: #fff;
+            color: var(--muted-text);
+        }
+
+        .upload-form button {
+            width: fit-content;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: none;
+            background: var(--primary-color);
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .action-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .action-link {
+            text-decoration: none;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-weight: 600;
+            border: 1px solid var(--border-color);
+            color: var(--primary-color);
+            background: #fff;
+        }
+
+        .action-link.primary {
+            background: var(--primary-color);
+            color: #fff;
+            border-color: var(--primary-color);
+        }
+
+        @media (max-width: 960px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            .viewer-top {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <aside class="panel">
+            <div class="brand">
+                <div class="brand-icon">
+                    <i class="fas fa-traffic-light"></i>
+                </div>
+                <div>
+                    <h1>Traffic Control</h1>
+                    <p>Live camera monitoring and vehicle detection.</p>
+                </div>
+            </div>
+
+            <section class="section">
+                <h2 class="section-title">Session</h2>
+                <p class="section-copy">Monitor the active feed and review the current session details.</p>
+                <div class="badge-row">
+                    <span class="badge"><i class="fas fa-user"></i> {{ name }}</span>
+                    <span class="badge secondary"><i class="fas fa-shield-alt"></i> System online</span>
+                </div>
+            </section>
+
+            <section class="section">
+                <div class="metric-grid">
+                    <div class="metric-card">
+                        <div class="metric-label">Camera feeds</div>
+                        <div class="metric-value">1</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Video source</div>
+                        <div class="metric-value">Static file</div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section">
+                <h2 class="section-title">Feed Source</h2>
+                <p class="section-copy">
+                    {% if using_uploaded_video %}
+                    Current camera source is using the uploaded video at <code>{{ active_video_label }}</code>.
+                    {% else %}
+                    Current camera source is using the default fallback video at <code>{{ active_video_label }}</code>.
+                    {% endif %}
+                </p>
+                <form class="upload-form" method="POST" action="{{ url_for('main.admin_prototype_upload') }}" enctype="multipart/form-data">
+                    <input type="hidden" name="user_name" value="{{ name }}">
+                    <input type="file" name="video_file" accept="video/mp4,video/*" required>
+                    <button type="submit">Upload New Video</button>
+                </form>
+            </section>
+        </aside>
+
+        <main class="viewer-card">
+            <div class="viewer-top">
+                <div>
+                    <h2>Live Camera Feed</h2>
+                    <p>Real-time vehicle detection view for the active traffic lane.</p>
+                </div>
+                <div class="status-pill">
+                    <span class="status-dot"></span>
+                    Live monitoring
+                </div>
+            </div>
+
+            <div class="video-shell">
+                <div class="overlay-tag">Camera 1</div>
+                {% if stream_ready %}
+                <img src="{{ url_for('main.admin_prototype_feed') }}" alt="Live detection stream">
+                {% else %}
+                <video autoplay muted loop playsinline controls>
+                    <source src="{{ url_for('static', filename=active_video_label.removeprefix('static/')) }}" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+                {% endif %}
+            </div>
+
+            <div class="status-copy">
+                <strong>Stream status:</strong> {{ stream_message }}
+            </div>
+
+            <p class="video-note">
+                Current source path: <code>{{ active_video_label }}</code>
+            </p>
+
+            <div class="action-row">
+                <a class="action-link primary" href="{{ url_for('main.admin_prototype', user_name=name) }}">Refresh Feed</a>
+                <a class="action-link" href="{{ url_for('main.admin_dashboard', user_name=name) }}">Back to Current Demo</a>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
