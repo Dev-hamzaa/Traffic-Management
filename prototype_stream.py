@@ -10,10 +10,11 @@ from pathlib import Path
 class PrototypeTrafficStream:
     def __init__(self) -> None:
         base_dir = Path(__file__).resolve().parent
-        self.model_path = base_dir / "models" / "TrafficControlBestModel.pt"
+        self.model_path = base_dir / "models" / "yolov8n.pt"
         self.default_video_path = base_dir / "static" / "traffic-video.mp4"
         self.upload_dir = base_dir / "static" / "uploads"
         self.upload_video_path = self.upload_dir / "current-video.mp4"
+        self.allowed_classes = {"bicycle", "car", "motorcycle", "bus", "truck"}
         self._load_lock = threading.Lock()
         self._model = None
         self._cv2 = None
@@ -96,7 +97,10 @@ class PrototypeTrafficStream:
                     x1, y1, x2, y2 = map(int, box.xyxy[0].tolist())
                     class_id = int(box.cls[0])
                     confidence = float(box.conf[0])
-                    label = f"{self._class_name(model, class_id)} {confidence:.2f}"
+                    class_name = self._class_name(model, class_id)
+                    if class_name not in self.allowed_classes:
+                        continue
+                    label = f"{class_name} {confidence:.2f}"
 
                     cv2.rectangle(frame, (x1, y1), (x2, y2), (0, 220, 255), 2)
                     cv2.putText(
